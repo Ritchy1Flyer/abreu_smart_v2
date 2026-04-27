@@ -1,0 +1,65 @@
+@startuml structure_flutter
+!theme plain
+skinparam backgroundColor #F8F9FA
+skinparam defaultFontName Helvetica
+skinparam packageBackgroundColor #FAFAFA
+skinparam packageBorderColor #DDDDDD
+skinparam componentBackgroundColor #FFFFFF
+skinparam componentBorderColor #BBBBBB
+skinparam ArrowColor #555555
+
+title Structure Flutter — AbreuSmart (flutter_app/lib/)
+
+package "core/" #E8EAF6 {
+  [app_colors.dart]
+  [app_constants.dart]
+}
+
+package "models/" #E8F5E9 {
+  [sensor_model.dart]
+  [alert_model.dart]
+}
+
+package "services/" #FFF9C4 {
+  [mqtt_service.dart]   as MQTT_S
+  [api_service.dart]    as API_S
+}
+
+package "providers/" #FCE4EC {
+  [sensor_provider.dart] as PROV
+}
+
+package "views/" #E3F2FD {
+  [dashboard_screen.dart]
+  [alerts_screen.dart]
+  [history_screen.dart]
+  [settings_screen.dart]
+  [main_screen.dart]
+  [splash_screen.dart]
+
+  package "widgets/" {
+    [sensor_card.dart]
+    [global_status_card.dart]
+    [history_chart.dart]
+    [alert_card.dart]
+    [connection_badge.dart]
+  }
+}
+
+[main.dart] as ENTRY
+
+ENTRY  --> PROV           : ChangeNotifierProvider
+PROV   --> MQTT_S         : écoute temps réel
+PROV   --> API_S          : historique + config
+PROV   ..> [sensor_model.dart]
+PROV   ..> [alert_model.dart]
+
+[dashboard_screen.dart] ..> PROV : watch
+[alerts_screen.dart]    ..> PROV : watch
+[history_screen.dart]   ..> PROV : watch
+[settings_screen.dart]  ..> PROV : read/write
+
+MQTT_S --> [app_constants.dart] : host, port, topics
+API_S  --> [app_constants.dart] : baseUrl
+
+@enduml

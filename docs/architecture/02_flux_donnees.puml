@@ -1,0 +1,46 @@
+@startuml flux_donnees
+!theme plain
+skinparam backgroundColor #F8F9FA
+skinparam defaultFontName Helvetica
+skinparam SequenceArrowThickness 1.5
+skinparam SequenceBoxBorderColor #CCCCCC
+skinparam SequenceParticipantBackgroundColor #FFFFFF
+
+title Flux de Données — AbreuSmart
+
+actor       "ESP32"              as ESP
+participant "Mosquitto\n(MQTT)"  as MQTT
+participant "Backend\n(Python)"  as BACK
+database    "TimescaleDB"        as DB
+participant "Flutter\n(App)"     as APP
+
+== Connexion initiale ==
+APP  -> MQTT : CONNECT + SUBSCRIBE poulailler/#
+BACK -> MQTT : CONNECT + SUBSCRIBE poulailler/#
+
+== Mesure toutes les 30s ==
+ESP  -> MQTT : PUBLISH poulailler/temperature "28.3"
+ESP  -> MQTT : PUBLISH poulailler/niveau_eau "62"
+
+MQTT -> APP  : MESSAGE → UI rafraîchie
+MQTT -> BACK : MESSAGE
+BACK -> DB   : INSERT INTO measurements
+
+== Vérification seuils (backend) ==
+BACK -> DB   : SELECT config WHERE key IN (...)
+DB   -> BACK : temp_min=20, temp_max=28, level_min=20
+note right of BACK : 28.3°C < 28 → pas d'alerte
+BACK -> DB   : INSERT INTO alerts si dépassement
+
+== Consultation historique (Flutter) ==
+APP  -> BACK : GET /api/history?hours=24
+BACK -> DB   : SELECT time_bucket('15min', time)...
+DB   -> BACK : rows[]
+BACK -> APP  : JSON [{time, temperature, water_level}]
+
+== Sauvegarde réglages ==
+APP  -> BACK : POST /api/config {temp_min, temp_max, level_min}
+BACK -> DB   : UPSERT config
+BACK -> APP  : 200 OK
+
+@enduml

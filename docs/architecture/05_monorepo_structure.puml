@@ -1,0 +1,74 @@
+@startuml monorepo_structure
+!theme plain
+skinparam backgroundColor #F8F9FA
+skinparam defaultFontName Helvetica
+skinparam packageBackgroundColor #FAFAFA
+skinparam packageBorderColor #CCCCCC
+skinparam fileBackgroundColor #FFFFFF
+skinparam fileBorderColor #DDDDDD
+
+title Structure Monorepo — abreusmart/
+
+folder "abreusmart/" {
+
+  file "docker-compose.yml" as DC #E3F2FD
+  file ".env"               as ENV
+  file ".gitignore"         as GIT
+  file "README.md"          as README
+
+  folder "esp32/"  #E8F5E9 {
+    file "abreusmart_esp32.ino"
+    file "config.h"
+    file "sensors.h"
+  }
+
+  folder "mosquitto/" #EDE7F6 {
+    file "mosquitto.conf"
+    file "passwd (optionnel)"
+  }
+
+  folder "backend/" #FFF9C4 {
+    file "main.py"
+    file "mqtt_listener.py"
+    file "db.py"
+    file "Dockerfile"
+    file "requirements.txt"
+    folder "routes/" {
+      file "history.py"
+      file "alerts.py"
+      file "config.py"
+    }
+  }
+
+  folder "database/" #E8F5E9 {
+    file "init.sql"
+    folder "migrations/" {
+      file "001_initial.sql"
+    }
+  }
+
+  folder "flutter_app/" #FCE4EC {
+    file "pubspec.yaml"
+    folder "lib/" {
+      folder "core/"      { file "app_colors.dart\napp_constants.dart" }
+      folder "models/"    { file "sensor_model.dart\nalert_model.dart" }
+      folder "services/"  { file "mqtt_service.dart\napi_service.dart" }
+      folder "providers/" { file "sensor_provider.dart" }
+      folder "views/"     { file "dashboard/ alerts/\nhistory/ settings/" }
+    }
+    folder "android/"
+    folder "ios/"
+  }
+
+  folder "docs/" #F3E5F5 {
+    folder "architecture/" {
+      file "01_architecture_globale.puml"
+      file "02_flux_donnees.puml"
+      file "03_structure_flutter.puml"
+      file "04_docker_architecture.puml"
+      file "05_monorepo_structure.puml"
+    }
+  }
+}
+
+@enduml

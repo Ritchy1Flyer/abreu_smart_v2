@@ -1,0 +1,56 @@
+@startuml docker_architecture
+!theme plain
+skinparam backgroundColor #F8F9FA
+skinparam defaultFontName Helvetica
+skinparam NodeBackgroundColor #FFFFFF
+skinparam NodeBorderColor #BBBBBB
+skinparam ArrowColor #555555
+skinparam ArrowThickness 1.5
+skinparam packageBackgroundColor #F5F5F5
+skinparam packageBorderColor #CCCCCC
+
+title Architecture Docker — AbreuSmart (docker-compose up)
+
+node "Machine hôte" {
+  package "Réseau : abreusmart_net" #E3F2FD {
+
+    node "mosquitto\neclipse-mosquitto:2" as C_MQTT #BBDEFB {
+      [Broker MQTT\n:1883]
+    }
+
+    node "backend\npython:3.11-slim" as C_BACK #FFF9C4 {
+      [FastAPI :8000\n+ paho-mqtt listener]
+    }
+
+    node "timescaledb\ntimescale/timescaledb:pg16" as C_DB #C8E6C9 {
+      [TimescaleDB\n:5432 (interne)]
+    }
+
+    C_MQTT -right-> C_BACK : mosquitto:1883\n(réseau interne)
+    C_BACK -right-> C_DB   : timescaledb:5432\n(réseau interne)
+  }
+
+  storage "Volume : pg_data"        as VOL_DB  #E8E8E8
+  storage "Volume : mosquitto_data" as VOL_MQ  #E8E8E8
+
+  C_DB   -down-> VOL_DB : données persistantes
+  C_MQTT -down-> VOL_MQ : messages persistants
+}
+
+actor "ESP32\n(WiFi LAN)"      as ESP
+actor "Flutter\n(Smartphone)"  as APP
+
+ESP -right-> C_MQTT : MQTT :1883\n(réseau WiFi local)
+APP -right-> C_MQTT : MQTT :1883
+APP -down->  C_BACK : HTTP :8000\n(REST API)
+
+note bottom of ESP
+  config.h → MQTT_SERVER = "IP_DE_TA_MACHINE"
+end note
+
+note bottom of APP
+  app_constants.dart → mqttHost = "10.0.2.2" (émulateur)
+  ou IP locale pour vrai téléphone
+end note
+
+@enduml

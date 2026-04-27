@@ -1,0 +1,68 @@
+services:
+  # ── Broker MQTT ──────────────────────────────────────────────────────────
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: abreusmart_mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    networks:
+      - abreusmart_net
+
+  # ── Base de données TimescaleDB ──────────────────────────────────────────
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: abreusmart_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-abreusmart}
+      POSTGRES_USER: ${POSTGRES_USER:-abreuuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-abreupass}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - abreusmart_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-abreuuser}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Backend Python FastAPI ────────────────────────────────────────────────
+  backend:
+    build: ./backend
+    container_name: abreusmart_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+      DB_HOST: timescaledb
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-abreusmart}
+      POSTGRES_USER: ${POSTGRES_USER:-abreuuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-abreupass}
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    networks:
+      - abreusmart_net
+
+networks:
+  abreusmart_net:
+    driver: bridge
+
+volumes:
+  pg_data:
+  mosquitto_data:
+  mosquitto_log:

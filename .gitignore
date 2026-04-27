@@ -1,0 +1,34 @@
+# Environnement
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Flutter
+flutter_app/.dart_tool/
+flutter_app/.flutter-plugins
+flutter_app/.flutter-plugins-dependencies
+flutter_app/build/
+flutter_app/.packages
+flutter_app/pubspec.lock
+
+# Arduino / ESP32
+esp32/*.elf
+esp32/*.bin
+esp32/*.hex
+
+# Docker volumes
+pg_data/
+mosquitto_data/
+mosquitto_log/
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+.DS_Store

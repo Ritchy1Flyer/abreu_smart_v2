@@ -1,0 +1,41 @@
+@startuml architecture_globale
+!theme plain
+skinparam backgroundColor #F8F9FA
+skinparam defaultFontName Helvetica
+skinparam ArrowColor #555555
+skinparam ArrowThickness 1.5
+skinparam componentBackgroundColor #FFFFFF
+skinparam componentBorderColor #CCCCCC
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam rectangleBorderColor #CCCCCC
+skinparam rectangleRoundCorner 12
+skinparam packageBackgroundColor #FAFAFA
+skinparam packageBorderColor #DDDDDD
+
+title Architecture Globale — AbreuSmart IoT
+
+' ── Terrain ───────────────────────────────────────────────
+package "Terrain (Poulailler)" #E8F5E9 {
+  rectangle "ESP32\n+ DS18B20 + HC-SR04\n\npublie toutes les 30s" as ESP32 #A5D6A7
+}
+
+' ── Serveur ───────────────────────────────────────────────
+package "Serveur (docker-compose up)" #E3F2FD {
+  rectangle "Mosquitto\nBroker MQTT\n:1883" as MQTT #BBDEFB
+  rectangle "Backend\nFastAPI + paho\n:8000" as BACK #FFF9C4
+  database  "TimescaleDB\nPostgreSQL\n:5432"  as TSDB #C8E6C9
+}
+
+' ── Mobile ────────────────────────────────────────────────
+package "Mobile (flutter run)" #FCE4EC {
+  rectangle "Flutter App\nAndroid / iOS" as FLUTTER #F8BBD0
+}
+
+' ── Connexions ────────────────────────────────────────────
+ESP32   -down->  MQTT    : MQTT publish\npoulailler/#
+MQTT    -right-> BACK    : subscribe
+BACK    -right-> TSDB    : INSERT / SELECT
+MQTT    -down->  FLUTTER : subscribe\n(temps réel)
+FLUTTER -right-> BACK    : REST API\nGET /api/history\nPOST /api/config
+
+@enduml
