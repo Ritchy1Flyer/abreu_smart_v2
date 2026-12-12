@@ -82,8 +82,8 @@ abreusmart/
 ### Étape 1 — Cloner et configurer
 
 ```bash
-git clone https://github.com/ton-user/abreusmart.git
-cd abreusmart
+git clone https://github.com/Ritchy1Flyer/abreu_smart_v2.git
+cd abreu_smart_v2
 
 # Créer le fichier d'environnement
 cp .env .env.local   # optionnel, modifier selon besoins
@@ -113,9 +113,9 @@ Les services accessibles :
 Ouvrir `esp32/config.h` et modifier :
 
 ```cpp
-#define WIFI_SSID     "</TheMaintainer>"
-#define WIFI_PASSWORD "12345678"
-#define MQTT_SERVER   "10.95.250.248"  // IP locale de ta machine
+#define WIFI_SSID     "YOUR_WIFI_SSID"
+#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+#define MQTT_SERVER   "192.168.1.10"  // IP locale de votre machine
 ```
 
 Câblage des capteurs :
